@@ -1,0 +1,47 @@
+New York Ozone Level Predictor
+========================================================
+  author: Jawon Marquis Love
+date: December 03, 2026
+autosize: true
+
+Motivation & Problem Overview
+========================================================
+  
+  Ground-level ozone is a key air pollutant driven by weather conditions such as heat, sunlight, and wind speed.
+
+- **Goal:** Provide an interactive tool to estimate daily ozone concentration (`ppb`) under custom weather scenarios.
+- **Dataset:** R's built-in `airquality` dataset (`111` complete daily records from New York).
+- **Target Audience:** Students, environmental analysts, and general users needing quick, visual air quality estimates.
+
+How the Application Works
+========================================================
+
+The Shiny app combines an intuitive sidebar interface with built-in user documentation:
+
+1. **Interactive Controls:** Users adjust sliders for **Solar Radiation**, **Wind Speed**, and **Temperature**, plus radio buttons and a checkbox to customize the chart.
+2. **Server Calculation:** `server.R` evaluates a multiple linear regression model in real time and computes a 95% prediction interval.
+3. **In-App Guide:** A dedicated **Documentation** tab explains every feature directly inside the application.
+
+Predictive Model & Embedded R Analysis
+========================================================
+
+The app fits `lm(Ozone ~ Solar.R + Wind + Temp)` on the cleaned `airquality` dataset:
+
+```{r}
+clean_air <- na.omit(airquality)
+model <- lm(Ozone ~ Solar.R + Wind + Temp, data = clean_air)
+round(summary(model)$coefficients, 3)
+```
+
+* Model Fit ($R^2$): r round(summary(model)$r.squared, 3) (all three predictors are statistically significant at $p < 0.01$).
+
+## Visual Output & Project Links
+
+```{r}
+plot(clean_air$Temp, clean_air$Ozone, pch = 19, col = "#1f77b4",
+     xlab = "Temperature (°F)", ylab = "Ozone (ppb)",
+     main = "Ozone Concentration vs. Temperature")
+abline(lm(Ozone ~ Temp, data = clean_air), col = "#d62728", lwd = 2)
+```
+* Live Shiny App: https://jawonlovec.shinyapps.io/ozone-shiny-app/
+* GitHub Repository (ui.R & server.R):
